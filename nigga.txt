@@ -1,0 +1,2 @@
+MARRAY arr1 10 20 67 30 66;
+MARRAY arr2 10 20 30;
