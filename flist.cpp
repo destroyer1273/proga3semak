@@ -128,6 +128,7 @@ struct DList{
             newNode->prev = nullptr;
             newNode->next = nullptr;
             head = newNode;
+            tail = newNode;
         } else {
             DNode* newNode = new DNode;
             newNode->value = value;
@@ -137,34 +138,386 @@ struct DList{
             head = newNode;
         }
     }
-    void DPOP_HEAD
-}
-int main() {
-    SetConsoleOutputCP(CP_UTF8); 
-    SetConsoleCP(CP_UTF8);   
-    FList list;
+    void DPUSH_TAIL(int value) {
+        if(head==nullptr) {
+            DNode* newNode = new DNode;
+            newNode->value = value;
+            newNode->prev = nullptr;
+            newNode->next = nullptr;
+            head = newNode;
+            tail = newNode;
+        } else {
+            DNode* newNode = new DNode;
+            newNode->value = value;
+            tail->next = newNode;
+            newNode->prev = tail;
+            newNode->next = nullptr;
+            tail = newNode;
+        }
+    }
+    void DINSERT(int value, int index) {
+        if (index == 0) {
+            DPUSH_HEAD(value);
+            return;
+        }
+        DNode* current = head;
+        int counter = 0;
+        while (current != nullptr && counter < index) {
+            current = current->next;
+            counter++;
+        }
+        if (current == nullptr && counter == index) {
+            DPUSH_TAIL(value); 
+            return;
+        }
+        if (current != nullptr) {
+            DNode* prev = current->prev;
+            DNode* newNode = new DNode();
+            newNode->value = value;
 
-    // 1. Добавляем элементы: 10, 20, 30
-    // После push_forward(10): [10]
-    // После push_forward(20): [20] -> [10]
-    // После push_forward(30): [30] -> [20] -> [10]
-    list.FPUSH_FORWARD(10);
-    list.FPUSH_FORWARD(20);
-    list.FPUSH_FORWARD(30);
+            // Настраиваем 4 стрелочки
+            newNode->next = current;
+            newNode->prev = prev;
+            
+            prev->next = newNode;
+            current->prev = newNode;
+        } else {
+            cout << "Индекс выходит за границы списка" << endl;
+        }
+    }   
+    void DREMOVE(int index) {
+        if (head == nullptr) return;
+        if (index == 0) {
+            DPOP_HEAD(); 
+            return;
+        }
+        DNode* current = head;
+        int counter = 0;
+        while (current != nullptr && counter < index) {
+            current = current->next;
+            counter++;
+        }
+        if (current == nullptr) {
+            cout << "Индекс выходит за границы списка" << endl;
+            return;
+        }
+        if (current->next == nullptr) {
+            DPOP_TAIL(); 
+            return;
+        }
+        DNode* prevNode = current->prev;
+        DNode* nextNode = current->next;
+        prevNode->next = nextNode;
+        nextNode->prev = prevNode; 
+        delete current;
+    }
+    void DPOP_HEAD() {
+        if (head == nullptr) return;
+        DNode* temp = head;
+        head = head->next;
+        if (head != nullptr) {
+            head->prev = nullptr;
+        } else {
+            tail = nullptr;
+        }
+        delete temp;
+    }
+    void DPOP_TAIL() {
+        if (tail == nullptr) return; 
+        DNode* temp = tail; 
+        tail = tail->prev;
+        if (tail != nullptr) {
+            tail->next = nullptr;
+        } else {
+            head = nullptr;
+        }
+        delete temp;
+    }
+    int DGET_AT(int index) {
+        DNode* current = head;
+        int i = 0;
+        while (current != nullptr) {
+            if (i == index) return current->value;
+            current = current->next;
+            i++;
+        }
+        return -1;
+    }
+    int getFirst() {
+        if (head != nullptr) return head->value;
+        return -1;
+    }
+    int getLast() {
+        if (tail != nullptr) return tail->value;
+        return -1;
+    }
+    DNode* DSEARCH(int value) {
+        DNode* current = head;
+        while (current != nullptr) {
+            if (current->value == value) {
+                return current;
+            }
+            current = current->next;
+        }
+        return nullptr;
+    }
+    void DREMOVE_VALUE(int value) {
+        DNode* target = DSEARCH(value);
+        if (target == nullptr) return;
+        if (target->prev != nullptr) {
+            target->prev->next = target->next;
+        } else {
+            head = target->next;
+        }
+        if (target->next != nullptr) {
+            target->next->prev = target->prev;
+        } else {
+            tail = target->prev;
+        }
+        delete target;
+    }
+};
+struct SNode {
+    int value;
+    SNode* next = nullptr;
+};
+struct Stack {
+    SNode* top = nullptr;
 
-    cout << "Исходный список: ";
-    printList(list.head);
+    void SPUSH(int value) {
+        SNode* newNode = new SNode();
+        newNode->value = value;
+        newNode->next = top;
+        top = newNode;
+    }
+    void SPOP() {
+        if (top == nullptr) {
+            cout << "Стек пуст!" << endl;
+            return;
+        }
+        SNode* temp = top;   
+        top = top->next;      
+        delete temp;         
+    }
+    int SREAD() {
+        if (top != nullptr) {
+            return top->value;
+        }
+        return -1;
+    }
+    bool ISEMPTY() {
+        return top == nullptr;
+    }
+};
+// struct QNode {
+//     int value;
+//     QNode* next = nullptr;
+// };
 
-    // 2. Удаляем последний элемент (должен удалиться 10)
-    list.FDELETE_BACK();
+// struct Queue {
+//     QNode* front = nullptr;
+//     QNode* back = nullptr;  
+//     void QPUSH(int value) {
+//         QNode* newNode = new QNode();
+//         newNode->value = value;
+//         newNode->next = nullptr;
+//         if (back == nullptr) {
+//             front = newNode;
+//             back = newNode;
+//         } else {
+//             back->next = newNode;
+//             back = newNode; 
+//         }
+//     }
+//     void QPOP() {
+//         if (front == nullptr) {
+//             cout << "Очередь пуста!" << endl;
+//             return;
+//         }
+//         QNode* temp = front;      
+//         front = front->next;     
+//         if (front == nullptr) {
+//             back = nullptr;
+//         }
+//         delete temp;     
+//     }
+//     int QREAD() {
+//         if (front != nullptr) {
+//             return front->value;
+//         }
+//         return -1;
+//     }
 
-    cout << "После удаления хвоста: ";
-    printList(list.head);
+//     bool ISEMPTY() {
+//         return front == nullptr;
+//     }
+// };
+struct TreeNode;    
+struct QNode {
+    TreeNode* data;
+    QNode* next = nullptr;
+};
 
-    // 3. Проверка чтения хвоста (теперь хвост — это 20)
-    if (list.head != nullptr) {
-        cout << "Текущий хвост (последний элемент): " << list.FREAD_BACK() << endl;
+struct Queue {
+    QNode* front = nullptr;
+    QNode* back = nullptr;
+
+    void QPUSH(TreeNode* value) {
+        QNode* newNode = new QNode();
+        newNode->data = value;
+        newNode->next = nullptr;
+
+        if (back == nullptr) {
+            front = newNode;
+            back = newNode;
+        } else {
+            back->next = newNode;
+            back = newNode;
+        }
     }
 
+    TreeNode* QPOP() {
+        if (front == nullptr) return nullptr;
+
+        QNode* temp = front;
+        TreeNode* value = front->data;
+        front = front->next;
+
+        if (front == nullptr) {
+            back = nullptr;
+        }
+
+        delete temp;
+        return value;
+    }
+    
+    bool ISEMPTY() {
+        return front == nullptr;
+    }
+};
+
+
+struct TreeNode {
+    int value;
+    TreeNode* left;
+    TreeNode* right;
+    TreeNode(int val) : value(val), left(nullptr), right(nullptr) {}
+};
+struct CBTree {
+    TreeNode* root;
+    CBTree() : root(nullptr) {}
+
+    void add(int value) {
+        TreeNode* newNode = new TreeNode(value);
+        if (root == nullptr) {
+            root = newNode;
+            return;
+        }
+        Queue q;
+        q.QPUSH(root);
+        while (!q.ISEMPTY()) {
+            TreeNode* current = q.QPOP();
+            if (current->left == nullptr) {
+                current->left = newNode;
+                return;
+            } else {
+                q.QPUSH(current->left);
+            }
+            if (current->right == nullptr) {
+                current->right = newNode;
+                return;
+            } else {
+                q.QPUSH(current->right);
+            }
+        }
+    }
+    bool search(int value) {
+        if (root == nullptr) return false;
+        
+        Queue q;
+        q.QPUSH(root);
+
+        while (!q.ISEMPTY()) {
+            TreeNode* current = q.QPOP();
+            if (current->value == value) return true;
+
+            if (current->left) q.QPUSH(current->left);
+            if (current->right) q.QPUSH(current->right);
+        }
+        return false;
+    }
+    void remove(int value) {
+        if (root == nullptr) return;
+        TreeNode* target = nullptr;
+        TreeNode* deepestNode = nullptr;
+        Queue q;
+        q.QPUSH(root);
+        while (!q.ISEMPTY()) {
+            TreeNode* current = q.QPOP();
+            if (current->value == value) target = current;
+            deepestNode = current;
+            if (current->left) q.QPUSH(current->left);
+            if (current->right) q.QPUSH(current->right);
+        }
+        if (target == nullptr) return;
+        target->value = deepestNode->value;
+        deleteDeepest(deepestNode);
+    }
+    void deleteDeepest(TreeNode* deepest) {
+        if (root == deepest) {
+            delete root;
+            root = nullptr;
+            return;
+        }
+        Queue q;
+        q.QPUSH(root);
+        while (!q.ISEMPTY()) {
+            TreeNode* current = q.QPOP();
+            if (current->left == deepest) {
+                delete current->left;
+                current->left = nullptr;
+                return;
+            }
+            if (current->right == deepest) {
+                delete current->right;
+                current->right = nullptr;
+                return;
+            }
+            if (current->left) q.QPUSH(current->left);
+            if (current->right) q.QPUSH(current->right);
+        }
+    }
+    void printInOrder(TreeNode* node) {
+        if (!node) return;
+        printInOrder(node->left);
+        cout << node->value << " ";
+        printInOrder(node->right);
+    }
+    void printTree() {
+        printInOrder(root);
+        cout << endl;
+    }
+    bool isComplete() {
+         if (root == nullptr) return true;
+         Queue q;
+         q.QPUSH(root);
+         bool foundNonFull = false;
+         while (!q.ISEMPTY()) {
+             TreeNode* current = q.QPOP();
+             if (current->left) {
+                 if (foundNonFull) return false;
+                 q.QPUSH(current->left);
+             } else { foundNonFull = true; }
+             
+             if (current->right) {
+                 if (foundNonFull) return false;
+                 q.QPUSH(current->right);
+             } else { foundNonFull = true; }
+         }
+         return true;
+    }   
+};
+int main() {
+    CBTree tree;
     return 0;
 }
